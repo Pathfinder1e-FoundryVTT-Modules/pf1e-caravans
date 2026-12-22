@@ -1,0 +1,10 @@
+<section class="tab feats {{@root.tabs.primary.feats.cssClass}}" data-group="primary" data-tab="feats">
+  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="feats" sections=sections}}
+
+  {{> "modules/pf1e-caravans/templates/actor/caravan/parts/item-list.hbs"}}
+
+  <footer data-tooltip-direction="UP" data-tooltip-extended="feats">
+    {{> "modules/pf1e-caravans/templates/actor/caravan/parts/counts.hbs" count=featCount label="PF1ECaravans.Feats"
+      baseLabel="PF1.ByLevel" base=featCount.levels missingLabel="PF1.Missing"}}
+  </footer>
+</section>

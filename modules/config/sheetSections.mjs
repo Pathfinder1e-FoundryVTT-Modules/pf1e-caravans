@@ -1,53 +1,79 @@
-import {MODULE_ID} from "../_moduleId.mjs";
+import {ITEM_TYPES} from "../_moduleId.mjs";
 
+/**
+ * Section identifiers, paths and localized labels are filled in by the system during the `setup` hook.
+ */
 export const sheetSections = {
     caravanFeat: {
         feat: {
-            category: "caravanFeat",
-            create: {type: `${MODULE_ID}.feat`, system: {subType: "feat"}},
-            filters: {type: `${MODULE_ID}.feat`, system: {subType: "feat"}},
-            id: "default",
-            interface: {
-                create: true,
-            },
-            label: "PF1.Subtypes.Item.pf1e-caravans.feat.feat.Plural",
-            path: "caravanFeat.default"
+            create: {type: ITEM_TYPES.feat, system: {subType: "feat"}},
+            filters: [{type: ITEM_TYPES.feat, subTypes: ["feat"]}],
+            interface: {create: true},
+            label: `PF1.Subtypes.Item.${ITEM_TYPES.feat}.feat.many`,
+            sort: 1000,
         },
         feature: {
-            category: "caravanFeat",
-            create: {type: `${MODULE_ID}.feat`, system: {subType: "feature"}},
-            filters: {type: `${MODULE_ID}.feat`, system: {subType: "feature"}},
-            id: "feature",
-            interface: {
-                create: true,
-            },
-            label: "PF1.Subtypes.Item.pf1e-caravans.feat.feature.Plural",
+            create: {type: ITEM_TYPES.feat, system: {subType: "feature"}},
+            filters: [{type: ITEM_TYPES.feat, subTypes: ["feature"]}],
+            interface: {create: true},
+            label: `PF1.Subtypes.Item.${ITEM_TYPES.feat}.feature.many`,
+            sort: 2000,
         }
     },
     caravanCargo: {
         equipment: {
-            category: "caravanCargo",
-            create: {type: `${MODULE_ID}.equipment`},
-            filters: {type: `${MODULE_ID}.equipment`},
-            id: "equipment",
-            interface: {
-                unitWeight: true,
-                create: true,
-            },
+            create: {type: ITEM_TYPES.equipment},
+            filters: [{type: ITEM_TYPES.equipment}],
+            interface: {create: true, unitWeight: true},
             label: "PF1ECaravans.Equipment",
-            path: "caravanCargo.equipment",
+            sort: 1000,
         },
         treasure: {
-            category: "caravanCargo",
-            filters: {type: "treasure"},
-            id: "treasure",
-            interface: {
-                unitWeight: false,
-                create: false,
-                convert: true
-            },
+            filters: ["container", "equipment", "implant", "loot", "weapon", "consumable", "ammo"].map(type => ({type})),
+            interface: {create: false, unitWeight: false, convert: true},
             label: "PF1ECaravans.Treasure",
-            path: "caravanCargo.treasure",
+            sort: 2000,
         }
     }
+};
+
+/**
+ * Creates one sheet section per entry of a registry.
+ *
+ * @param {pf1.registry.Registry} registry - Registry to create the sections for
+ * @param {string} type - Item type the registry belongs to
+ * @returns {Record<string, object>}
+ */
+export function createRegistrySections(registry, type) {
+    let sort = 0;
+    return Object.fromEntries(registry.map(entry => [entry.id, {
+        create: {type, system: {subType: entry.id}},
+        filters: [{type, subTypes: [entry.id]}],
+        interface: {create: true, hasTasks: entry.tasks?.length > 0},
+        label: `PF1.Subtypes.Item.${type}.${entry.id}.many`,
+        sort: sort += 1000,
+    }]));
+}
+
+/**
+ * Creates one buff target per limited entry of a registry.
+ *
+ * @param {pf1.registry.Registry} registry - Registry to create the targets for
+ * @param {object} options
+ * @param {string} options.prefix - Buff target prefix, for example `caravan_wagonLimit`
+ * @param {string} options.label - Prefix of the label's localization key
+ * @param {string} options.category - Buff target category
+ * @param {number} options.sort - Sort value of the first target
+ * @param {() => object} options.filters - Callback creating the filters of each target
+ * @returns {Record<string, object>}
+ */
+export function createLimitTargets(registry, {prefix, label, category, sort, filters}) {
+    return Object.fromEntries(registry
+        .filter(entry => entry.max !== undefined)
+        .map((entry, index) => [`${prefix}_${entry.id}`, {
+            label: `${label}.${entry.id}`,
+            category,
+            sort: sort + 10 * index,
+            filters: filters()
+        }]));
 }

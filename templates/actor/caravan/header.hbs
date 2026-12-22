@@ -1,0 +1,34 @@
+<header class="sheet-header">
+  {{> "systems/pf1/templates/internal/header-notifications.hbs"}}
+
+  <img class="profile" src="{{actor.img}}" {{#if @root.edit}}data-edit="img" data-action="editImage"{{/if}}>
+
+  <div class="header-details flexcol">
+    <div class="flexrow name-level">
+      <h1 class="charname">
+        <input name="name" type="text" value="{{actor.name}}" {{disabled (not @root.edit)}}
+          placeholder="{{localize "PF1.Name"}}" data-tooltip="PF1.Name">
+      </h1>
+
+      <div class="info-box level">
+        <h5>{{localize "PF1.Level"}}</h5>
+        <span class="text-box direct allow-relative" name="system.details.level" data-dtype="Number">{{system.details.level}}</span>
+      </div>
+    </div>
+
+    <div class="flexrow conditions-actions">
+      <div class="caravan-conditions">
+        {{#each conditions}}
+        <div class="condition">
+          <img src="{{icon}}" alt="">
+          <span class="name">{{localize label}}</span>
+        </div>
+        {{/each}}
+      </div>
+
+      <button type="button" class="rest" data-action="rest" {{disabled (not @root.editable)}}>
+        <i class="fa-solid fa-bed" inert></i> {{localize "PF1.Rest.Verb"}}
+      </button>
+    </div>
+  </div>
+</header>

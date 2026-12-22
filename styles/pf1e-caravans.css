@@ -1,176 +1,277 @@
-.pf1.sheet.caravan.actor {
-    .tab {
-        &.summary {
-            .attributes .unrest-details {
-                flex: 4;
-            }
+/* -------------------------------------------- */
+/*  Caravan Sheet                               */
+/* -------------------------------------------- */
 
-            .condition {
-                border: 1px transparent;
-                border-radius: 10px;
-                font-weight: 600;
-                background-color: rgba(0, 0, 0, 0.1);
-                text-shadow: 0 0 8px red;
-                height: 34px;
+.pf1.sheet.actor.caravan {
+    &:not(.minimizing, .minimized, .maximizing, .maximized, .limited) {
+        min-width: 680px;
+        min-height: 480px;
+    }
 
-                span {
-                    display: flex;
-                    flex-flow: row nowrap;
-                    gap: 4px;
-                    align-items: center;
-                    color: var(--color-text-dark-primary);
+    :where(.window-content) {
+        --input-height: 1.5rem;
+        --pf1-header-height: 100px;
+    }
 
-                    > img {
-                        border: none;
+    &:not(.limited) .window-content {
+        display: grid;
+        grid:
+            "header" min-content
+            "navigation" min-content
+            "content" 1fr
+            / 1fr;
 
-                        &[src*=".svg"] {
-                            background: black;
-                        }
-                    }
-
-                    > .details {
-                        display: flex;
-                        flex-flow: row wrap;
-                    }
-
-                    .name {
-                        flex: 1 100%;
-                    }
-                }
-            }
-
-            .buffs-conditions {
-                flex: 0;
-            }
-
-            a.rollable {
-                margin-bottom: -1px;
-            }
+        [data-application-part] {
+            grid-area: content;
         }
 
-        &:is(.travelers, .wagons, .cargo, .feats) footer :is(.feat-counts, .wagon-counts, .traveler-counts, .cargo-counts) {
-            display: flex;
-            flex-flow: row nowrap;
-            gap: 3px;
-
-            .stats {
-                flex: 4;
-            }
+        > nav {
+            grid-area: navigation;
         }
 
-        &.cargo {
-            .encumbrance {
-                &:not(.encumbered) .encumbrance-bar {
-                    &.stores {
-                        background: #E53935;
-                        border-color: #FFCDD2;
-                    }
-
-                    &.treasure {
-                        background: #FFA000;
-                        border-color: #FFECB3;
-                    }
-                }
-
-                &.encumbered .encumbrance-bar:is(.equipment, .stores) {
-                    display: none;
-                }
-            }
-
-            footer {
-                display: flex;
-                flex-flow: row wrap;
-                gap: 3px;
-
-                .provisions {
-                    display: flex;
-                    flex-flow: row nowrap;
-                    flex: 1;
-                    align-self: center;
-
-                    label {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.3em;
-                        flex: 0;
-                        margin-left: 8px;
-                        text-align: right;
-                        line-height: 20px;
-                        color: var(--pf1-tan);
-                        white-space: nowrap;
-                    }
-                }
-
-                .cargo-tags {
-                    justify-content: flex-end;
-                    flex: 3;
-                    align-self: center;
-                }
-
-                :is(.cargo-counts, .cargo-capacity) {
-                    flex: 1 100%;
-                }
-
-                .cargo-capacity .encumbrance {
-                    margin-right: 1px;
-                }
-            }
+        [data-application-part="header"] {
+            grid-area: header;
         }
     }
 
-    &:is(.travelers, .wagons, .feats, .cargo) .item-notifications {
+    .sheet-header {
+        flex-flow: row nowrap;
+        gap: 6px;
+
+        img.profile {
+            flex: 0 0 100px;
+            width: 100px;
+            height: 100px;
+        }
+
+        .header-details {
+            gap: 6px;
+        }
+
+        .name-level,
+        .conditions-actions {
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-box.level {
+            flex: 0 0 60px;
+        }
+
+        button.rest {
+            flex: 0 0 max-content;
+            align-self: flex-end;
+        }
+    }
+
+    .caravan-conditions {
         display: flex;
         flex-flow: row wrap;
-        justify-content: center;
-        gap: 3px;
-        flex: 0;
-        margin: 2px;
-    }
+        gap: 4px;
 
-    .input-proxy {
-        width: calc(100% - 2px);
-        min-width: 20px;
-        height: var(--form-field-height);
-        background: rgba(0, 0, 0, 0.05);
-        padding: 1px 3px;
-        margin: 0;
-        font-family: inherit;
-        font-size: inherit;
-        text-align: inherit;
-        line-height: inherit;
-        border-radius: 3px;
+        .condition {
+            display: flex;
+            align-items: center;
+            gap: 4px;
 
-        border: 1px solid var(--pf1-tan);
-        background: var(--pf1-bg-dark-0);
-        color: var(--color-text-dark-primary);
+            padding-right: 8px;
+            border-radius: 6px;
+            background-color: rgba(0, 0, 0, 0.1);
 
-        &.small {
-            flex: 0 3em;
-            width: 3em;
+            font-weight: 600;
+            text-shadow: 0 0 8px red;
+
+            img {
+                flex: 0 0 32px;
+                width: 32px;
+                height: 32px;
+                border: none;
+                border-radius: 6px;
+
+                &[src$=".svg"] {
+                    background: black;
+                }
+            }
         }
     }
 
-    .info-box input:is([type="text"], [type="number"]) {
-        border: unset;
+    .tab {
+        &.active {
+            display: flex;
+            flex-flow: column nowrap;
+            gap: 6px;
+        }
+
+        overflow: hidden;
+
+        &.summary {
+            overflow: hidden auto;
+        }
+
+        .attributes {
+            display: flex;
+            flex-flow: row nowrap;
+            gap: 6px;
+
+            > .info-box-header {
+                flex: 1;
+
+                &.wide {
+                    flex: 1.5;
+                }
+            }
+        }
+
+        .item-groups-list {
+            flex: 1;
+        }
+
+        .item-list-header .limit {
+            font-weight: normal;
+        }
+
+        .item-detail.item-role {
+            flex: 0 0 140px;
+        }
+
+        .item-notifications {
+            display: flex;
+            justify-content: center;
+            margin: 2px;
+        }
+
+        > footer {
+            flex: 0;
+            display: flex;
+            flex-flow: column nowrap;
+            gap: 3px;
+
+            border-top: 1px solid var(--color-border);
+            padding-top: 6px;
+        }
+
+        &.notes prose-mirror {
+            flex: 1;
+        }
     }
 
-    .sheet-header h1 .input-proxy {
-        font-size: calc(var(--font-size-28) * 1.2);
-        font-variant-caps: small-caps;
-        margin: 0;
+    .caravan-counts {
+        display: flex;
+        flex-flow: row nowrap;
+        gap: 3px;
+
+        .stats {
+            flex: 4;
+        }
+
+        .issues {
+            flex: 1;
+        }
+    }
+
+    .cargo-info {
+        display: flex;
+        flex-flow: row nowrap;
+        align-items: center;
+        gap: 6px;
+
+        .provisions {
+            flex: 0 0 max-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3em;
+
+            .text-box {
+                width: 4em;
+                border-color: var(--color-border);
+            }
+        }
+
+        .tag-list {
+            flex: 1;
+            justify-content: flex-end;
+        }
+    }
+
+    .cargo-load {
+        --caravan-equipment: #6c8aa5;
+        --caravan-stores: #e53935;
+        --caravan-treasure: #ffa000;
+        --caravan-overloaded: #a80d0d;
+
+        position: relative;
+        height: 14px;
+        overflow: hidden;
+
+        border: 1px solid var(--color-border);
+        border-radius: 3px;
+        background: var(--pf1-tan);
+
+        .load-bar {
+            position: absolute;
+            inset: 1px auto 1px 1px;
+            width: var(--pct);
+            border-radius: 2px;
+
+            &.equipment {
+                background: var(--caravan-equipment);
+            }
+
+            &.stores {
+                background: var(--caravan-stores);
+            }
+
+            &.treasure {
+                background: var(--caravan-treasure);
+            }
+        }
+
+        &.encumbered .load-bar {
+            background: var(--caravan-overloaded);
+        }
+
+        .load-label {
+            position: absolute;
+            inset: 0 5px 0 auto;
+
+            color: #eee;
+            font-size: var(--font-size-12);
+            line-height: 1;
+            text-shadow: 0 0 5px black;
+        }
     }
 }
 
-.pf1[data-action-id="caravanAttack"] .type-color.type- {
-    --primary: #93291E;
-    --secondary: #ED213A;
-    --foreground: white;
+.pf1 .caravan-icon.wooden-crate {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+
+    background-color: var(--pf1-tan);
+    mask: url("../icons/wooden-crate.svg") center / contain no-repeat;
 }
+
+/* -------------------------------------------- */
+/*  Item Sheets                                 */
+/* -------------------------------------------- */
+
+.pf1.sheet.item.caravan-item .sheet-header .summary .represented-actor {
+    width: 100%;
+}
+
+/* Neither applies to caravans */
+.pf1.sheet.item.caravan-item .tab.changes :is(.changeflags-list, .granted-traits) {
+    display: none;
+}
+
+/* -------------------------------------------- */
+/*  Chat                                        */
+/* -------------------------------------------- */
 
 .pf1 .type-color {
     &.type-pf1e-caravans\.traveler {
-        --primary: #283E51;
-        --secondary: #4B79A1;
+        --primary: #283e51;
+        --secondary: #4b79a1;
         --foreground: white;
     }
 
@@ -193,16 +294,7 @@
     }
 }
 
-.icon-pf.icon-wooden-crate {
-    mask-image: url(../icons/wooden-crate.svg);
-    -webkit-mask-image: url(../icons/wooden-crate.svg);
-}
-
-.pf1.sheet.type-pf1e-caravans\.traveler .sheet-header .summary li {
-    width: unset;
-}
-
 .chat-message .pf1e-caravans.resting-result {
-    font-size: 12px;
+    font-size: var(--font-size-12);
     line-height: 1.2;
 }

@@ -20,100 +20,100 @@
         "pf1e-caravans": {
           "wagon": {
             "armoredWagon": {
-              "Single": "Armored Wagon",
-              "Plural": "Armored Wagons"
+              "one": "Armored Wagon",
+              "many": "Armored Wagons"
             },
             "coveredWagon": {
-              "Single": "Covered Wagon",
-              "Plural": "Covered Wagons"
+              "one": "Covered Wagon",
+              "many": "Covered Wagons"
             },
             "fortuneTellerWagon": {
-              "Single": "Fortune Teller Wagon",
-              "Plural": "Fortune Teller Wagons"
+              "one": "Fortune Teller Wagon",
+              "many": "Fortune Teller Wagons"
             },
             "horseTrain": {
-              "Single": "Horse Train",
-              "Plural": "Horse Trains"
+              "one": "Horse Train",
+              "many": "Horse Trains"
             },
             "prisonerWagon": {
-              "Single": "Prisoner Wagon",
-              "Plural": "Prisoner Wagons"
+              "one": "Prisoner Wagon",
+              "many": "Prisoner Wagons"
             },
             "royalCarriage": {
-              "Single": "Royal Carriage",
-              "Plural": "Royal Carriages"
+              "one": "Royal Carriage",
+              "many": "Royal Carriages"
             },
             "supplyWagon": {
-              "Single": "Supply Wagon",
-              "Plural": "Supply Wagons"
+              "one": "Supply Wagon",
+              "many": "Supply Wagons"
             },
             "custom": {
-              "Single": "Wagon",
-              "Plural": "Other"
+              "one": "Wagon",
+              "many": "Other"
             }
           },
           "traveler": {
             "cook": {
-              "Single": "Cook",
-              "Plural": "Cooks"
+              "one": "Cook",
+              "many": "Cooks"
             },
             "driver": {
-              "Single": "Driver",
-              "Plural": "Drivers"
+              "one": "Driver",
+              "many": "Drivers"
             },
             "entertainer": {
-              "Single": "Entertainer",
-              "Plural": "Entertainers"
+              "one": "Entertainer",
+              "many": "Entertainers"
             },
             "fortuneTeller": {
-              "Single": "Fortune Teller",
-              "Plural": "Fortune Tellers"
+              "one": "Fortune Teller",
+              "many": "Fortune Tellers"
             },
             "guard": {
-              "Single": "Guard",
-              "Plural": "Guards"
+              "one": "Guard",
+              "many": "Guards"
             },
             "guide": {
-              "Single": "Guide",
-              "Plural": "Guides"
+              "one": "Guide",
+              "many": "Guides"
             },
             "healer": {
-              "Single": "Healer",
-              "Plural": "Healers"
+              "one": "Healer",
+              "many": "Healers"
             },
             "passenger": {
-              "Single": "Passenger",
-              "Plural": "Passengers"
+              "one": "Passenger",
+              "many": "Passengers"
             },
             "scout": {
-              "Single": "Scout",
-              "Plural": "Scouts"
+              "one": "Scout",
+              "many": "Scouts"
             },
             "spellCaster": {
-              "Single": "Spellcaster",
-              "Plural": "Spellcasters"
+              "one": "Spellcaster",
+              "many": "Spellcasters"
             },
             "trader": {
-              "Single": "Trader",
-              "Plural": "Traders"
+              "one": "Trader",
+              "many": "Traders"
             },
             "wainwright": {
-              "Single": "Wainwright",
-              "Plural": "Wainwrights"
+              "one": "Wainwright",
+              "many": "Wainwrights"
             },
             "custom": {
-              "Single": "Traveler",
-              "Plural": "Other"
+              "one": "Traveler",
+              "many": "Other"
             }
           },
           "feat": {
             "feat": {
-              "Single": "Feat",
-              "Plural": "Feats"
+              "one": "Feat",
+              "many": "Feats"
             },
             "feature": {
-              "Single": "Feature",
-              "Plural": "Miscellaneous"
+              "one": "Feature",
+              "many": "Miscellaneous"
             }
           }
         }
@@ -127,6 +127,11 @@
     "DeleteItems": "Delete Items",
     "Max": "Max.",
     "Travelers": "Travelers",
+    "Feats": "Feats",
+    "Sheet": {
+      "Caravan": "Caravan Sheet",
+      "Item": "Caravan Item Sheet"
+    },
     "Hero": "Hero",
     "NPC": "NPC",
     "ByWagon": "By Wagon",

@@ -1,0 +1,143 @@
+{{#*inline "statistic"}}
+<div class="info-box {{id}}" data-tooltip-extended="{{id}}">
+  <h5>{{localize label}}</h5>
+  <span class="text-box direct allow-relative wheel-adjust" data-wheel-step="1"
+    name="system.statistics.{{id}}.base" data-dtype="Number">{{statistic.total}}</span>
+</div>
+{{/inline}}
+
+{{#*inline "current-maximum"}}
+<div class="info-box-header" data-tooltip-extended="{{id}}">
+  <h3>{{localize label}}</h3>
+
+  <div class="info-box-joined">
+    <div class="info-box current">
+      <h5>{{localize "PF1.Current"}}</h5>
+      <span class="value">{{count.owned}}</span>
+    </div>
+    <div class="info-box maximum">
+      <h5>{{localize "PF1.Max.Label"}}</h5>
+      <span class="value">{{count.max}}</span>
+    </div>
+  </div>
+</div>
+{{/inline}}
+
+<section class="tab summary {{@root.tabs.primary.summary.cssClass}}" data-group="primary" data-tab="summary">
+  <div class="attributes">
+    <div class="info-box-header" data-tooltip-extended="hit-points">
+      <h3>{{localize "PF1.Health.HitPoints.Label"}}</h3>
+
+      <div class="info-box-joined">
+        <div class="info-box current">
+          <h5>{{localize "PF1.Current"}}</h5>
+          <span class="text-box direct allow-relative wheel-adjust" data-wheel-step="1"
+            name="system.attributes.hp.value" data-dtype="Number">{{system.attributes.hp.value}}</span>
+        </div>
+        <div class="info-box maximum">
+          <h5>{{localize "PF1.Max.Label"}}</h5>
+          <span class="value">{{system.attributes.hp.max}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box-header" data-tooltip-extended="unrest">
+      <h3>{{localize "PF1ECaravans.Statistics.Unrest"}}</h3>
+
+      <div class="info-box-joined">
+        <div class="info-box current">
+          <h5>{{localize "PF1.Current"}}</h5>
+          <span class="text-box direct allow-relative wheel-adjust" data-wheel-step="1"
+            name="system.attributes.unrest.value" data-dtype="Number">{{system.attributes.unrest.value}}</span>
+        </div>
+        <div class="info-box maximum">
+          <h5>{{localize "PF1ECaravans.Threshold"}}</h5>
+          <span class="value">{{system.attributes.unrest.limit}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box-header wide">
+      <h3>{{localize "PF1ECaravans.Misc"}}</h3>
+
+      <div class="info-box-joined">
+        <div class="info-box speed" data-tooltip-extended="speed">
+          <h5>{{localize "PF1.Movement.Speed"}}</h5>
+          <span class="value">{{speed}} {{units.distance.overland}}</span>
+        </div>
+
+        <div class="info-box condition-select">
+          <h5>{{localize "PF1ECaravans.Condition"}}</h5>
+          <span class="value">
+            <select name="system.details.condition" {{disabled (not @root.editable)}}>
+              {{selectOptions conditionOptions selected=system.details.condition localize=true}}
+            </select>
+          </span>
+        </div>
+
+        <div class="info-box wages" data-tooltip-extended="wages">
+          <h5>{{localize "PF1ECaravans.MonthlyWages"}}</h5>
+          <span class="value">{{localize "PF1.Currency.Inline.gp" value=system.details.wages}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="attributes">
+    <div class="info-box-header">
+      <h3>{{localize "PF1ECaravans.PrimaryStatistics"}}</h3>
+
+      <div class="info-box-joined">
+        {{> "statistic" id="offense" label="PF1ECaravans.Statistics.Offense" statistic=system.statistics.offense}}
+        {{> "statistic" id="defense" label="PF1ECaravans.Statistics.Defense" statistic=system.statistics.defense}}
+        {{> "statistic" id="mobility" label="PF1ECaravans.Statistics.Mobility" statistic=system.statistics.mobility}}
+        {{> "statistic" id="morale" label="PF1ECaravans.Statistics.Morale" statistic=system.statistics.morale}}
+      </div>
+    </div>
+
+    <div class="info-box-header">
+      <h3>{{localize "PF1ECaravans.DerivedStatistics"}}</h3>
+
+      <div class="info-box-joined">
+        <div class="info-box attack" data-tooltip-extended="attack">
+          <h5><a class="rollable" data-action="rollCaravanAttack">{{localize "PF1ECaravans.Statistics.Attack"}}</a></h5>
+          <span class="value">{{numberFormat system.statistics.attack sign=true}}</span>
+        </div>
+        <div class="info-box armor-class" data-tooltip-extended="armorClass">
+          <h5>{{localize "PF1ECaravans.Statistics.ArmorClass"}}</h5>
+          <span class="value">{{system.statistics.armorClass}}</span>
+        </div>
+        <div class="info-box security" data-tooltip-extended="security">
+          <h5><a class="rollable" data-action="rollCaravanAttribute" data-statistic="security">{{localize "PF1ECaravans.Statistics.Security"}}</a></h5>
+          <span class="value">{{numberFormat system.statistics.security sign=true}}</span>
+        </div>
+        <div class="info-box resolve" data-tooltip-extended="resolve">
+          <h5><a class="rollable" data-action="rollCaravanAttribute" data-statistic="resolve">{{localize "PF1ECaravans.Statistics.Resolve"}}</a></h5>
+          <span class="value">{{numberFormat system.statistics.resolve sign=true}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="attributes">
+    <div class="info-box-header" data-tooltip-extended="consumption">
+      <h3>{{localize "PF1ECaravans.Statistics.Consumption"}}</h3>
+
+      <div class="info-box-joined">
+        <div class="info-box current">
+          <h5>{{localize "PF1ECaravans.Statistics.Consumption"}}</h5>
+          <span class="value">{{system.attributes.consumption}}</span>
+        </div>
+        <div class="info-box provisions">
+          <h5>{{localize "PF1ECaravans.Statistics.Provisions"}}</h5>
+          <span class="text-box direct allow-relative wheel-adjust" data-wheel-step="1"
+            name="system.attributes.provisions" data-dtype="Number">{{system.attributes.provisions}}</span>
+        </div>
+      </div>
+    </div>
+
+    {{> "current-maximum" id="travelers" label="PF1ECaravans.Travelers" count=travelerCount}}
+    {{> "current-maximum" id="wagons" label="PF1ECaravans.Wagons" count=wagonCount}}
+    {{> "current-maximum" id="cargo" label="PF1ECaravans.Cargo" count=cargoCount}}
+  </div>
+</section>

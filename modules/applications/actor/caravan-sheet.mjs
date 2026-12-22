@@ -1,553 +1,489 @@
-import {MODULE_ID} from "../../_moduleId.mjs";
-import {toCamelCase} from "../../util/util.mjs";
-import {CaravanRestDialog} from "./caravan-rest.mjs";
+import {CARAVAN_TYPE, ITEM_TYPES, MODULE_ID, isCaravanItem} from "../../_moduleId.mjs";
 import {CaravanConvertTreasure} from "./caravan-convert-treasure.mjs";
+import {CaravanRestDialog} from "./caravan-rest.mjs";
 
-export class CaravanSheet extends pf1.applications.actor.ActorSheetPF {
-    static get defaultOptions() {
-        const options = super.defaultOptions;
-        return {
-            ...options,
-            classes: [...options.classes, "pf1", "actor", "caravan"],
+const TEMPLATES = `modules/${MODULE_ID}/templates/actor/caravan`;
+const LIMITED_TEMPLATE = "systems/pf1/templates/actors/limited-sheet.hbs";
+
+/** Regular item types which can be added to a caravan. */
+const ALLOWED_ITEM_TYPES = ["container", "equipment", "implant", "loot", "weapon"];
+
+const LIST_TEMPLATES = [
+    "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs",
+    "systems/pf1/templates/internal/item-search.hbs",
+    `${TEMPLATES}/parts/item-list.hbs`,
+    `${TEMPLATES}/parts/counts.hbs`,
+];
+
+export class CaravanSheet extends pf1.applications.actor.abstract.ActorSheetPF {
+    static DEFAULT_OPTIONS = {
+        classes: ["caravan"],
+        window: {
+            icon: "fa-solid fa-caravan",
+        },
+        position: {
             width: 900,
             height: 800,
-            tabs: [{navSelector: "nav.tabs", contentSelector: "section.primary-body", initial: "summary"}],
-            scrollY: [".tab.summary"],
-        };
+        },
+        actions: {
+            rest: this._onRest,
+            adjustQuantity: this._onAdjustItemQuantity,
+            rollCaravanAttack: this._onRollAttack,
+            rollCaravanAttribute: this._onRollAttribute,
+            convertTreasure: this._onConvertTreasure,
+        },
+    };
+
+    static PARTS = {
+        main: {
+            root: true,
+            template: `${TEMPLATES}/caravan-sheet.hbs`,
+        },
+        header: {
+            template: `${TEMPLATES}/header.hbs`,
+            templates: ["systems/pf1/templates/internal/header-notifications.hbs"],
+        },
+        summary: {
+            template: `${TEMPLATES}/summary.hbs`,
+            scrollable: [""],
+        },
+        travelers: {
+            template: `${TEMPLATES}/travelers.hbs`,
+            templates: LIST_TEMPLATES,
+            scrollable: [".item-groups-list"],
+        },
+        wagons: {
+            template: `${TEMPLATES}/wagons.hbs`,
+            templates: LIST_TEMPLATES,
+            scrollable: [".item-groups-list"],
+        },
+        cargo: {
+            template: `${TEMPLATES}/cargo.hbs`,
+            templates: ["systems/pf1/templates/actors/parts/actor-currency.hbs", ...LIST_TEMPLATES],
+            scrollable: [".item-groups-list"],
+        },
+        feats: {
+            template: `${TEMPLATES}/feats.hbs`,
+            templates: LIST_TEMPLATES,
+            scrollable: [".item-groups-list"],
+        },
+        notes: {
+            template: `${TEMPLATES}/notes.hbs`,
+        },
+    };
+
+    static TABS = {
+        primary: {
+            initial: "summary",
+            tabs: [
+                {id: "summary", label: "PF1.Summary"},
+                {id: "travelers", label: "PF1ECaravans.Travelers"},
+                {id: "wagons", label: "PF1ECaravans.Wagons"},
+                {id: "cargo", label: "PF1ECaravans.Cargo"},
+                {id: "feats", label: "PF1ECaravans.Feats"},
+                {id: "notes", label: "PF1.Notes"},
+            ],
+        },
+    };
+
+    /* -------------------------------------------- */
+    /*  Rendering                                   */
+    /* -------------------------------------------- */
+
+    /** @override */
+    _configureRenderParts(options) {
+        if (this.limited) return {limited: {template: LIMITED_TEMPLATE}};
+        return super._configureRenderParts(options);
     }
 
-    get template() {
-        return `modules/${MODULE_ID}/templates/actor/caravan/${this.isEditable ? "edit" : "view"}.hbs`;
+    /** @override */
+    _configureRenderOptions(options) {
+        if (this.limited) options.position = {...options.position, width: 480, height: "auto"};
+        return super._configureRenderOptions(options);
     }
 
-    activateListeners(html) {
-        super.activateListeners(html);
-        // html.find(".attribute.attack .rollable").on("click", this._onRollAttack.bind(this));
-        html.find(".attribute:is(.security, .resolve) .rollable").on("click", this._onRollAttribute.bind(this));
-        html.find(".item-convert-to-gold").on("click", this._onConvertTreasure.bind(this));
-    }
-
-    _focusTabByItem(item) {
-        let tabId;
-        switch(item.type) {
-            case `${MODULE_ID}.feat`:
-                tabId = "feats";
-                break;
-
-            case `${MODULE_ID}.wagon`:
-                tabId = "wagons";
-                break;
-
-            case `${MODULE_ID}.traveler`:
-                tabId = "travelers";
-                break;
-
-            default:
-                tabId = "cargo";
-        }
-
-        if (tabId) this.activateTab(tabId, "primary");
-    }
-
-    async _onDropItem(event, data) {
-        const sourceItem = await Item.implementation.fromDropData(data);
-        if(
-            !sourceItem.type.startsWith(`${MODULE_ID}.`)
-            && !["container", "equipment", "implant", "loot", "weapon"].includes(sourceItem.type)
-        ) {
-            return void ui.notifications.warn("PF1ECaravans.Errors.OnlyCaravanItemsAndActorEquipmentCanBeAddedToThisActor", { localize: true });
-        }
-
-        return super._onDropItem(event, data);
-    }
-
-    async _onRollAttack(event) {
-        event.preventDefault();
-        await this.actor.rollAttack({token: this.token});
-    }
-
-    async _onRollAttribute(event) {
-        event.preventDefault();
-        const attribute = event.currentTarget.closest(".attribute").dataset.attribute;
-        await this.actor.rollAttributeTest(attribute, {token: this.token});
-    }
-
+    /**
+     * Conditions the caravan is currently suffering from
+     */
     get conditions() {
+        const {attributes, details} = this.actor.system;
+        const overloaded = this.actor.system.getCargoCount().excess > 0;
+        const overcrowded = this.actor.system.getTravelerCount().excess > 0;
+
         const conditions = [];
-        if (this.actor.system.attributes.unrest.value > this.actor.system.attributes.unrest.limit) {
+        if (attributes.unrest.value > attributes.unrest.limit) {
             conditions.push({
-                key: "mutiny",
                 label: "PF1ECaravans.Conditions.Mutiny",
                 icon: `modules/${MODULE_ID}/icons/fist.svg`
-            })
+            });
         }
-        if (this.actor.system.details.condition !== "normal") {
+        if (details.condition !== "normal") {
             conditions.push({
-                key: this.actor.system.details.condition,
-                label: game.i18n.localize(`PF1ECaravans.Conditions.${this.actor.system.details.condition.capitalize()}`),
-                icon: (this.actor.system.details.condition === "fatigued" ? "icons/svg/unconscious.svg" : "systems/pf1/icons/conditions/exhausted.svg")
-            })
+                label: `PF1ECaravans.Conditions.${details.condition.capitalize()}`,
+                icon: details.condition === "fatigued"
+                    ? "icons/svg/unconscious.svg"
+                    : "systems/pf1/icons/conditions/exhausted.svg"
+            });
         }
-        if (this.actor.getCargoCount().excess > 0) {
+        if (overloaded) {
             conditions.push({
-                key: this.actor.system.details.condition,
-                label: game.i18n.localize(`PF1ECaravans.Conditions.Overloaded`),
+                label: "PF1ECaravans.Conditions.Overloaded",
                 icon: `modules/${MODULE_ID}/icons/push.svg`
-            })
+            });
         }
-        if (
-            this.actor.system.details.speed.total <= 0
-            || this.actor.getCargoCount().excess > 0
-            || this.actor.getTravelerCount().excess > 0
-        ) {
+        if (details.speed.total <= 0 || overloaded || overcrowded) {
             conditions.push({
-                key: this.actor.system.details.condition,
-                label: game.i18n.localize(`PF1ECaravans.Conditions.Immobilized`),
+                label: "PF1ECaravans.Conditions.Immobilized",
                 icon: `modules/${MODULE_ID}/icons/nailed-foot.svg`
-            })
+            });
         }
         // TODO: Starving
         return conditions;
     }
 
-    async getData(options = {}) {
-        const isOwner = this.actor.isOwner;
-        const isMetricDist = pf1.utils.getDistanceSystem() === "metric";
+    /** @override */
+    async _prepareContext(options) {
+        const context = await super._prepareContext(options);
+        const {system} = this.actor;
 
-        const context = {
-            actor: this.actor,
-            document: this.actor,
-            system: this.actor.system,
-            owner: isOwner,
-            itemTypes: this.actor.itemTypes,
-            limited: this.actor.limited,
-            editable: this.isEditable,
-            cssClass: isOwner ? "editable" : "locked",
-            config: pf1.config,
-            isGM: game.user.isGM,
-            conditionOptions: {
-                normal: "PF1ECaravans.Conditions.Normal",
-                fatigued: "PF1ECaravans.Conditions.Fatigued",
-                exhausted: "PF1ECaravans.Conditions.Exhausted",
-            },
-            conditions: this.conditions,
-            units: {
-                weight:
-                    pf1.utils.getWeightSystem() === "metric" ? game.i18n.localize("PF1.Kgs") : game.i18n.localize("PF1.Lbs"),
-                distance: {
-                    tactical: isMetricDist ? pf1.config.measureUnitsShort.m : pf1.config.measureUnitsShort.ft,
-                    overland: isMetricDist ? pf1.config.measureUnitsShort.km : pf1.config.measureUnitsShort.mi,
-                },
-            },
-            notesHTML: await TextEditor.enrichHTML(this.actor.system.details.notes.value || "", {
-                async: true,
-                secrets: this.object.isOwner,
-                relativeTo: this.object
-            }),
+        const addIssues = (count) => {
+            const hasDiscrepancy = count.missing > 0 || count.excess > 0;
+            count.issues = Number(hasDiscrepancy) + Number(count.disabled > 0);
+            return count;
         };
 
-        context.hasCurrency = Object.values(this.actor.system.currency).some((o) => o > 0);
+        return Object.assign(context, {
+            travelerCount: addIssues(system.getTravelerCount()),
+            wagonCount: addIssues(system.getWagonCount()),
+            cargoCount: addIssues(system.getCargoCount()),
+            featCount: addIssues(system.getFeatCount()),
+        });
+    }
 
-        // Feat Counts
-        {
-            const feats = this.actor.getFeatCount();
-            feats.bonus = feats.formula + feats.changes;
-            feats.issues = 0;
-            if (feats.missing > 0 || feats.excess) feats.issues += 1;
-            if (feats.disabled > 0) feats.issues += 1;
-            context.featCount = feats;
+    /** @override */
+    async _preparePartContext(partId, context, options) {
+        context = await super._preparePartContext(partId, context, options);
+
+        const {system} = this.actor;
+        const {sheetSections} = pf1.config;
+
+        switch (partId) {
+            case "header":
+                context.conditions = this.conditions;
+                break;
+
+            case "summary":
+                context.speed = this.#convertSpeed(system.details.speed.total);
+                context.conditionOptions = {
+                    normal: "PF1ECaravans.Conditions.Normal",
+                    fatigued: "PF1ECaravans.Conditions.Fatigued",
+                    exhausted: "PF1ECaravans.Conditions.Exhausted",
+                };
+                break;
+
+            case "travelers":
+                context.sections = this.#prepareSections(context, partId, sheetSections.caravanTraveler);
+                this.#addLimits(context.sections, context.travelerCount.counts);
+                break;
+
+            case "wagons":
+                context.sections = this.#prepareSections(context, partId, sheetSections.caravanWagon);
+                this.#addLimits(context.sections, context.wagonCount.counts);
+                break;
+
+            case "feats":
+                context.sections = this.#prepareSections(context, partId, sheetSections.caravanFeat);
+                context.sections.find(section => section.id === "feat").excess = context.featCount.excess;
+                break;
+
+            case "cargo":
+                context.sections = this.#prepareSections(context, partId, sheetSections.caravanCargo);
+                context.cargoDetails = this.#prepareCargoDetails(context.cargoCount);
+                context.currency = pf1.utils.currency.types();
+                for (const [id, currency] of Object.entries(context.currency)) {
+                    currency.value = system.currency[id];
+                }
+                context.hasCurrency = Object.values(system.currency).some(value => value > 0);
+                break;
+
+            case "notes":
+                context.notesHTML = await this.#enrichNotes(context.rollData);
+                break;
+
+            case "limited":
+                context.biographyHTML = await this.#enrichNotes(context.rollData);
+                break;
         }
-
-        // Cargo Counts
-        {
-            const cargo = this.actor.getCargoCount();
-            cargo.bonus = cargo.formula + cargo.changes;
-            cargo.issues = 0;
-            if (cargo.missing > 0 || cargo.excess) cargo.issues += 1;
-            if (cargo.disabled > 0) cargo.issues += 1;
-            context.cargoCount = cargo;
-            context.cargoDetails = this._computeCargoDetails(cargo);
-        }
-
-        // Wagon Counts
-        {
-            const wagons = this.actor.getWagonCount();
-            wagons.bonus = wagons.formula + wagons.changes;
-            wagons.issues = 0;
-            if (wagons.missing > 0 || wagons.excess) wagons.issues += 1;
-            if (wagons.disabled > 0) wagons.issues += 1;
-            context.wagonCount = wagons;
-        }
-
-        // Traveler Counts
-        {
-            const travelers = this.actor.getTravelerCount();
-            travelers.bonus = travelers.formula + travelers.changes;
-            travelers.issues = 0;
-            if (travelers.missing > 0 || travelers.excess) travelers.issues += 1;
-            if (travelers.disabled > 0) travelers.issues += 1;
-            context.travelerCount = travelers;
-        }
-
-        // Prepare owned items
-        this._prepareItems(context);
-
-        context.speedConverted = pf1.utils.convertDistance(this.actor.system.details.speed.total, "mi")[0];
 
         return context;
     }
 
-    _prepareItems(data) {
-        let wagonSections = [];
-        for (let section of Object.values(pf1.config.sheetSections.caravanWagon)) {
-            const count = this.actor.getWagonCount().counts[section.id];
-            section.items = this.actor.itemTypes[`${MODULE_ID}.wagon`].filter((item) => item.system.subType === section.id);
-            section.interface.max = count.max;
-            section.interface.hasMax = section.interface.max !== undefined;
-            section.interface.excess = count.excess;
-            wagonSections.push(section);
-        }
+    /**
+     * The system's summary contains character specific data only.
+     *
+     * @override
+     */
+    _prepareSummary() {}
 
-        let travelerSections = [];
-        for (let section of Object.values(pf1.config.sheetSections.caravanTraveler)) {
-            const count = this.actor.getTravelerCount().counts[section.id];
-            section.items = this.actor.itemTypes[`${MODULE_ID}.traveler`].filter((item) => item.system.subType === section.id);
-            section.interface.max = count.max;
-            section.interface.hasMax = section.interface.max !== undefined;
-            section.interface.excess = count.excess;
-            travelerSections.push(section);
-        }
-
-        let featSections = pf1.config.sheetSections.caravanFeat;
-        for (let section of Object.values(pf1.config.sheetSections.caravanFeat)) {
-            section.items = this.actor.itemTypes[`${MODULE_ID}.feat`].filter((item) => item.system.subType === section.id);
-        }
-        featSections.feat.interface.excess = this.actor.getFeatCount().excess;
-        featSections = Object.values(featSections);
-
-        let cargoSections = pf1.config.sheetSections.caravanCargo;
-        cargoSections.equipment.items = this.actor.itemTypes[`${MODULE_ID}.equipment`];
-        cargoSections.treasure.items = this.actor.items.filter((item) => !item.type.startsWith(`${MODULE_ID}.`));
-        cargoSections = Object.values(cargoSections);
-
-        const categories = [
-            {key: "wagons", sections: wagonSections},
-            {key: "travelers", sections: travelerSections},
-            {key: "feats", sections: featSections},
-            {key: "cargo", sections: cargoSections}
-        ];
-
-        for (const {key, sections} of categories) {
-            const set = this._filters.sections[key];
-            for (const section of sections) {
-                if (!section) continue;
-                section._hidden = set?.size > 0 && !set.has(section.id);
-            }
-        }
-
-        data.wagons = wagonSections;
-        data.travelers = travelerSections;
-        data.feats = featSections;
-        data.cargo = cargoSections;
+    #enrichNotes(rollData) {
+        return CONFIG.ux.TextEditor.enrichHTML(this.actor.system.details.notes.value || "", {
+            secrets: this.actor.isOwner,
+            relativeTo: this.actor,
+            rollData
+        });
     }
 
-    _getTooltipContext(fullId, context) {
-        const actor = this.actor,
-            system = actor.system;
+    #convertSpeed(speed) {
+        return pf1.utils.convertDistance(speed, "mi")[0];
+    }
 
-        // Lazy roll data
-        const lazy = {
-            get rollData() {
-                this._rollData ??= actor.getRollData();
-                return this._rollData;
+    #prepareSections(context, partId, sections) {
+        sections = Object.values(sections).map(this._cloneSection).sort((a, b) => a.sort - b.sort);
+
+        for (const item of context.items) {
+            sections.find(section => this._applySectionFilter(item, section))?.items.push(item);
+        }
+
+        this._applyItemSectionFilters(partId, sections);
+        return sections;
+    }
+
+    #addLimits(sections, counts) {
+        for (const section of sections) {
+            const {max, excess} = counts[section.id];
+            Object.assign(section, {max, hasMax: max !== undefined, excess});
+        }
+    }
+
+    #prepareCargoDetails({owned, max, excess}) {
+        const {system} = this.actor;
+        const {provisions} = system.attributes;
+        const {equipment, stores, treasure} = system.getCargoUnits();
+        const {currency} = pf1.utils;
+
+        const getPercentage = (units) => max > 0 ? Math.min(Math.round(units * 100 / max), 99.5) : 99.5;
+
+        const labels = [];
+        if (provisions) {
+            labels.push(
+                _loc("PF1ECaravans.CargoLabels.ProvisionsInStores", {provisions, stores}),
+                _loc(
+                    "PF1ECaravans.CargoLabels.WorthOfProvisions",
+                    currency.split(50 * provisions, {omit: ["pp", "cp"], standard: false, pad: true})
+                )
+            );
+        }
+        if (treasure) {
+            const {metric} = pf1.settings.weight;
+            labels.push(
+                _loc(`PF1ECaravans.CargoLabels.${metric ? "KG" : "LBS"}ofTreasure`, {
+                    weight: pf1.utils.limitPrecision(pf1.utils.convertWeight(system.treasureWeight), 2),
+                    treasure
+                }),
+                _loc(
+                    "PF1ECaravans.CargoLabels.WorthOfTreasure",
+                    currency.split(system.getTreasureValue(), {omit: ["pp"], standard: false, pad: true})
+                )
+            );
+        }
+
+        return {
+            // The bars overlap each other
+            percentage: {
+                equipment: getPercentage(equipment),
+                stores: getPercentage(equipment + stores),
+                treasure: getPercentage(owned)
             },
+            encumbered: excess > 0,
+            labels
         };
+    }
 
-        const getNotes = (context, all = true) => {
-            const noteObjs = actor.getContextNotes(context, all);
-            return actor.formatContextNotes(noteObjs, lazy.rollData, {roll: false});
-        };
+    /** @override */
+    async _getTooltipContext(fullId, context) {
+        const {actor} = this;
+        const {attributes, details, statistics} = actor.system;
 
-        let header, subHeader;
-        const details = [];
         const paths = [];
         const sources = [];
-        let notes;
+        const notes = [];
 
-        const re = /^(?<id>[\w-]+)(?:\.(?<detail>.*))?$/.exec(fullId);
-        const {id, detail} = re?.groups ?? {};
+        const addPath = (path, value, unit) => paths.push({path: `@${path}`, value, unit});
+        const addSources = (path) => sources.push({sources: actor.getSourceDetails(`system.${path}`), untyped: true});
 
-        switch (id) {
+        switch (fullId) {
             case "speed": {
-                const mode = detail;
-                sources.push({
-                    sources: this.actor.getSourceDetails("system.details.speed.total"),
-                    untyped: true,
-                }, {
-                    sources: this.actor.getSourceDetails("system.details.speed.base"),
-                    untyped: true,
-                });
-
-                // Add base speed
-                const speed = system.details.speed;
-                const [tD] = pf1.utils.convertDistance(speed.total, "mi");
-                const [tB] = pf1.utils.convertDistance(speed.base, "mi");
-
-                const isMetricDist = pf1.utils.getDistanceSystem() === "metric";
-                const oU = isMetricDist ? pf1.config.measureUnitsShort.km : pf1.config.measureUnitsShort.mi;
-
-                paths.push({
-                    path: "@details.speed.total",
-                    value: tD,
-                    unit: oU
-                }, {
-                    path: "@details.speed.base",
-                    value: tB,
-                    unit: oU
-                })
-
+                const unit = pf1.config.measureUnitsShort[pf1.settings.distance.metric ? "km" : "mi"];
+                addPath("details.speed.total", this.#convertSpeed(details.speed.total), unit);
+                addPath("details.speed.base", this.#convertSpeed(details.speed.base), unit);
+                addSources("details.speed.total");
                 break;
             }
 
-            case "unrest": {
-                paths.push({
-                    path: "@attributes.unrest.limit",
-                    value: system.attributes.unrest.limit,
-                }, {
-                    path: "@attributes.unrest.value",
-                    value: system.attributes.unrest.value,
-                })
-
-                sources.push({
-                    sources: this.actor.getSourceDetails("system.attributes.unrest.limit"),
-                    untyped: true,
-                });
+            case "unrest":
+                addPath("attributes.unrest.limit", attributes.unrest.limit);
+                addPath("attributes.unrest.value", attributes.unrest.value);
+                addSources("attributes.unrest.limit");
                 break;
-            }
 
-            case "hit-points": {
-                paths.push({
-                    path: "@attributes.hp.max",
-                    value: system.attributes.hp.max,
-                }, {
-                    path: "@attributes.hp.value",
-                    value: system.attributes.hp.value,
-                })
-
-                sources.push({
-                    sources: this.actor.getSourceDetails("system.attributes.hp.max"),
-                    untyped: true,
-                });
+            case "hit-points":
+                addPath("attributes.hp.max", attributes.hp.max);
+                addPath("attributes.hp.value", attributes.hp.value);
+                addSources("attributes.hp.max");
                 break;
-            }
 
-            case "consumption": {
-                const consumption = system.attributes.consumption;
-                paths.push({
-                    path: "@attributes.consumption",
-                    value: consumption,
-                }, {
-                    path: "@attributes.provisions",
-                    value: system.attributes.provisions,
-                });
-
-                sources.push({
-                    sources: this.actor.getSourceDetails("system.attributes.consumption"),
-                    untyped: true,
-                });
+            case "consumption":
+                addPath("attributes.consumption", attributes.consumption);
+                addPath("attributes.provisions", attributes.provisions);
+                addSources("attributes.consumption");
                 break;
-            }
+
+            case "wages":
+                addPath("details.wages", details.wages);
+                addSources("details.wages");
+                break;
 
             case "offense":
             case "defense":
             case "mobility":
-            case "morale": {
-                const attribute = system.statistics[id];
-                paths.push({
-                    path: `@statistics.${id}.total`,
-                    value: attribute.total,
-                }, {
-                    path: `@statistics.${id}.base`,
-                    value: attribute.base,
-                });
-
-                sources.push({
-                    sources: this.actor.getSourceDetails(`system.statistics.${id}.total`),
-                    untyped: true,
-                });
+            case "morale":
+                addPath(`statistics.${fullId}.total`, statistics[fullId].total);
+                addPath(`statistics.${fullId}.base`, statistics[fullId].base);
+                addSources(`statistics.${fullId}.total`);
                 break;
-            }
 
             case "attack":
-            case "armor-class":
+            case "armorClass":
             case "security":
             case "resolve": {
-                const proxyId = toCamelCase(id);
-                const attribute = system.statistics[proxyId];
-                paths.push({
-                    path: `@statistics.${proxyId}`,
-                    value: attribute,
-                });
+                addPath(`statistics.${fullId}`, statistics[fullId]);
+                addSources(`statistics.${fullId}`);
 
-                sources.push({
-                    sources: this.actor.getSourceDetails(`system.statistics.${proxyId}`),
-                    untyped: true,
-                });
-
-                notes = getNotes(`caravan_${id}`);
+                const parsed = await actor.getContextNotesParsed(`caravan_${fullId}`, {roll: false});
+                notes.push(...parsed.map(note => note.text));
                 break;
             }
 
             case "feats":
-                sources.push({
-                    sources: this.actor.getSourceDetails(`system.feats.max`),
-                    untyped: true,
-                });
-                break;
-
             case "wagons":
             case "travelers":
-            case "cargo": {
-                const attribute = system[id];
-                paths.push({
-                    path: `@${id}.max`,
-                    value: attribute.max,
-                }, {
-                    path: `@${id}.owned`,
-                    value: attribute.owned,
-                });
-
-                sources.push({
-                    sources: this.actor.getSourceDetails(`system.${id}.max`),
-                    untyped: true,
-                });
-                break;
-            }
-
-            // TODO: add cases
-            default:
-                throw new Error(`Invalid extended tooltip identifier "${fullId}"`);
-        }
-
-        context.header = header;
-        context.subHeader = subHeader;
-        context.details = details;
-        context.paths = paths;
-        context.sources = sources;
-        context.notes = notes ?? [];
-    }
-
-    _computeCargoDetails(cargoCount) {
-        const cargo = {};
-
-        const weightSystem = pf1.utils.getWeightSystem();
-        const treasure = this.actor.items.filter((item) => !item.type.startsWith(`${MODULE_ID}.`))
-        const treasureWeight = treasure.reduce((acc, item) => acc + item.system.weight.total, 0);
-        const treasureCount = Math.ceil(treasureWeight / 50);
-        const treasureWorth = treasure.reduce((acc, item) => acc + item.system.price * item.system.quantity, 0);
-
-        const stores = Math.ceil(this.actor.system.attributes.provisions / 10);
-
-        cargo.percentage = {
-            equipment: Math.min(Math.round((cargoCount.owned - stores - treasureCount) * 100 / cargoCount.max), 99.5),
-            stores: Math.min(Math.round((cargoCount.owned - treasureCount) * 100 / cargoCount.max), 99.5),
-            treasure: Math.min(Math.round(cargoCount.owned * 100 / cargoCount.max), 99.5)
-        };
-
-        cargo.encumbered = cargoCount.excess > 0;
-
-        cargo.labels = [
-            this.actor.system.attributes.provisions
-                ? game.i18n.format("PF1ECaravans.CargoLabels.ProvisionsInStores", {
-                    provisions: this.actor.system.attributes.provisions,
-                    stores: stores
-                })
-                : null,
-            this.actor.system.attributes.provisions
-                ? game.i18n.format("PF1ECaravans.CargoLabels.WorthOfProvisions", pf1.utils.currency.split(50 * this.actor.system.attributes.provisions, {
-                    omit: ["pp", "cp"],
-                    standard: false
-                }))
-                : null,
-            treasureCount
-                ? game.i18n.format(weightSystem === "metric" ? "PF1ECaravans.CargoLabels.KGofTreasure" : "PF1ECaravans.CargoLabels.LBSofTreasure", {
-                    weight: pf1.utils.convertWeight(treasureWeight),
-                    treasure: treasureCount
-                })
-                : null,
-            treasureCount
-                ? game.i18n.format("PF1ECaravans.CargoLabels.WorthOfTreasure",
-                    pf1.utils.currency.split(100 * treasureWorth, {omit: ["pp"], standard: false}))
-                : null
-        ].filter((o) => !!o);
-
-        return cargo;
-    }
-
-    async _onDrop(event) {
-        const data = TextEditor.getDragEventData(event);
-        switch (data.type) {
-            case "Actor":
-                await this.actor.createEmbeddedDocuments("Item", [{
-                    type: `${MODULE_ID}.traveler`,
-                    name: data.uuid,
-                    system: {
-                        subType: "passenger",
-                        actorId: data.uuid
-                    }
-                }])
+            case "cargo":
+                addPath(`${fullId}.max`, actor.system[fullId].max);
+                addPath(`${fullId}.owned`, actor.system[fullId].owned);
+                addSources(`${fullId}.max`);
                 break;
 
             default:
-                return super._onDrop(event);
+                return super._getTooltipContext(fullId, context);
+        }
+
+        Object.assign(context, {details: [], paths, sources, notes});
+    }
+
+    /* -------------------------------------------- */
+    /*  Drag & Drop                                 */
+    /* -------------------------------------------- */
+
+    /** @override */
+    _focusTabByItem(item) {
+        const tabId = {
+            [ITEM_TYPES.feat]: "feats",
+            [ITEM_TYPES.wagon]: "wagons",
+            [ITEM_TYPES.traveler]: "travelers"
+        }[item.type] ?? "cargo";
+
+        this.changeTab(tabId, "primary");
+    }
+
+    /** @override */
+    async _onDropItem(event, sourceItem) {
+        if (!isCaravanItem(sourceItem) && !ALLOWED_ITEM_TYPES.includes(sourceItem.type)) {
+            return void ui.notifications.warn(
+                "PF1ECaravans.Errors.OnlyCaravanItemsAndActorEquipmentCanBeAddedToThisActor",
+                {localize: true}
+            );
+        }
+
+        return super._onDropItem(event, sourceItem);
+    }
+
+    /**
+     * Add dropped actors as travelers.
+     *
+     * @override
+     */
+    async _onDropActor(event, actor) {
+        if (!this.actor.isOwner || actor.type === CARAVAN_TYPE) return null;
+
+        await this.actor.createEmbeddedDocuments("Item", [{
+            type: ITEM_TYPES.traveler,
+            name: actor.name,
+            system: {subType: "passenger", actorId: actor.uuid}
+        }]);
+        this.changeTab("travelers", "primary");
+
+        return actor;
+    }
+
+    /* -------------------------------------------- */
+    /*  Actions                                     */
+    /* -------------------------------------------- */
+
+    /** @this {CaravanSheet} */
+    static async _onRollAttack(event) {
+        event.preventDefault();
+        await this.actor.system.rollAttack({event, token: this.activeToken});
+    }
+
+    /** @this {CaravanSheet} */
+    static async _onRollAttribute(event, target) {
+        event.preventDefault();
+        await this.actor.system.rollAttributeTest(target.dataset.statistic, {event, token: this.activeToken});
+    }
+
+    /**
+     * Unlike the system's own handler, this one supports caravan equipment.
+     *
+     * @this {CaravanSheet}
+     */
+    static async _onAdjustItemQuantity(event, target) {
+        event.preventDefault();
+
+        let delta = parseInt(target.dataset.quantity);
+        if (event.shiftKey) delta *= 5;
+        if (event.ctrlKey) delta *= 10;
+
+        const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+        const current = item.system.quantity || 0;
+        const maximum = item.type === "container" ? 1 : Infinity;
+        const quantity = Math.clamp(current + delta, 0, maximum);
+
+        if (quantity !== current) await item.update({system: {quantity}});
+    }
+
+    /** @this {CaravanSheet} */
+    static async _onRest(event, target) {
+        event.preventDefault();
+
+        if (!event.shiftKey) return void CaravanRestDialog.open(this.actor);
+
+        target.disabled = true;
+        try {
+            await this.actor.system.performRest({verbose: true});
+        } finally {
+            target.disabled = false;
         }
     }
 
-    async _onRest(event) {
+    /** @this {CaravanSheet} */
+    static async _onConvertTreasure(event) {
         event.preventDefault();
 
-        const skipDialog = pf1.documents.settings.getSkipActionPrompt();
-        if (skipDialog) {
-            const button = event.currentTarget;
-            button.disabled = true;
-            try {
-                await this.actor.performRest({verbose: true});
-            } finally {
-                button.disabled = false;
-            }
-        } else {
-            const app = Object.values(this.actor.apps).find((o) => {
-                return o instanceof CaravanRestDialog && o._element;
-            });
-            if (app) app.render(true, {focus: true});
-            else new CaravanRestDialog(this.actor).render(true);
-        }
-    }
-
-    async _onConvertTreasure(event) {
-        event.preventDefault();
-
-        const treasure = this.actor.items.filter((item) => !item.type.startsWith(`${MODULE_ID}.`) && item.system.quantity);
-        if (!treasure.length) {
-            ui.notifications.warn(game.i18n.localize("PF1ECaravans.Errors.NoTreasureToConvert"));
-            return;
+        if (!this.actor.system.convertibleItems.length) {
+            return void ui.notifications.warn("PF1ECaravans.Errors.NoTreasureToConvert", {localize: true});
         }
 
-        const skipDialog = pf1.documents.settings.getSkipActionPrompt();
-        if (skipDialog) {
-            const button = event.currentTarget;
-            button.disabled = true;
-            try {
-                await this.actor.convertTreasure({verbose: true});
-            } finally {
-                button.disabled = false;
-            }
-        } else {
-            const app = Object.values(this.actor.apps).find((o) => {
-                return o instanceof CaravanConvertTreasure && o._element;
-            });
-            if (app) app.render(true, {focus: true});
-            else new CaravanConvertTreasure(this.actor).render(true);
-        }
+        if (event.shiftKey) await this.actor.system.convertTreasure();
+        else CaravanConvertTreasure.open(this.actor);
     }
 }

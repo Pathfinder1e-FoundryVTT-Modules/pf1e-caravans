@@ -1,0 +1,15 @@
+<section class="sidebar">
+  <header>
+    <h3 class="item-type">{{itemType}}</h3>
+
+    {{#each subTypeLabels}}
+    <h4 class="item-subtype">{{this}}</h4>
+    {{/each}}
+  </header>
+
+  <section class="properties">
+    {{> "systems/pf1/templates/items/parts/item-sidebar-inputs.hbs"}}
+  </section>
+
+  {{> "systems/pf1/templates/items/parts/item-sidebar-tags.hbs"}}
+</section>

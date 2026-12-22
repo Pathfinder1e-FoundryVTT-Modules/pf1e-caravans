@@ -1,28 +1,64 @@
 import {CaravanItemSheet} from "./caravan-item-sheet.mjs";
-import {MODULE_ID} from "../../_moduleId.mjs";
 
 export class TravelerSheet extends CaravanItemSheet {
-    get template() {
-        return `modules/${MODULE_ID}/templates/item/traveler.hbs`;
+    static DEFAULT_OPTIONS = {
+        window: {icon: "fa-solid fa-person-hiking"},
+    };
+
+    /** @override */
+    async _prepareContext(options) {
+        const context = await super._prepareContext(options);
+        context.representedActor = this.item.system.representedActor;
+        return context;
     }
 
-    async getData(options = {}) {
-        const context = await super.getData(options);
+    /** @override */
+    _getSubTypeLabels(context) {
+        const {travelerRole, task} = context.labels;
 
-        // const travelerRoles = {};
-        // pf1.registry.travelerRoles.map(travelerRole => {
-        //     travelerRoles[travelerRole.id] = travelerRole.name;
-        // })
-        context.travelerRoles = [...pf1.registry.travelerRoles.values()];
+        let status;
+        if (this.item.system.isHero) status = _loc("PF1ECaravans.Hero");
+        else if (this.item.system.isNPC) status = _loc("PF1ECaravans.NPC");
 
-        const travelerRole = pf1.registry.travelerRoles.get(this.item.system.subType);
+        return [status, task ? `${travelerRole} (${task})` : travelerRole];
+    }
 
-        context.hasTasks = travelerRole?.tasks?.length || false;
-        context.tasks = travelerRole.tasks;
+    /** @override */
+    _getSubTypeChoices() {
+        return pf1.registry.travelerRoles.getLabels({sort: false});
+    }
 
-        context.isActor = !!this.item.representsActor;
-        context.customizable = this.item.system.subType === "custom";
-        context.hasWage = !context.isActor && !this.item.system.isNPC;
-        return context;
+    /** @override */
+    _prepareDetails(context, options) {
+        super._prepareDetails(context, options);
+
+        const tasks = this.item.system.role?.tasks;
+        if (tasks?.length) context.choices.task = Object.fromEntries(tasks.map(({id, name}) => [id, name]));
+    }
+
+    /** @override */
+    _addSidebarFields(context) {
+        super._addSidebarFields(context);
+
+        const {system} = this.item;
+
+        if (!system.isNPC) {
+            context.sidebarFields.push(this._createNumberField("monthlyWage", "PF1ECaravans.Wage", {
+                sort: 1000,
+                unit: context.labels.standardCurrency,
+                disabled: system.subType !== "custom"
+            }));
+        }
+
+        if (!context.representedActor) {
+            context.sidebarFields.push({
+                name: "system.isNPC",
+                label: _loc("PF1ECaravans.NPC"),
+                value: system.isNPC,
+                isBoolean: true,
+                disabled: system.onlyParty,
+                sort: 2000
+            });
+        }
     }
 }

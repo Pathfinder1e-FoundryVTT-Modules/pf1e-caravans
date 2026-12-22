@@ -9,7 +9,7 @@
       "pf1e-caravans": {
         "equipment": "Karawanenausrüstung",
         "wagon": "Karawanenwagen",
-        "traveler": "Karaanenreisender",
+        "traveler": "Karawanenreisender",
         "feat": "Karawanentalent"
       }
     }
@@ -20,100 +20,100 @@
         "pf1e-caravans": {
           "wagon": {
             "armoredWagon": {
-              "Single": "Gepanzerter Wagen",
-              "Plural": "Gepanzerte Wägen"
+              "one": "Gepanzerter Wagen",
+              "many": "Gepanzerte Wägen"
             },
             "coveredWagon": {
-              "Single": "Planwagen",
-              "Plural": "Planwägen"
+              "one": "Planwagen",
+              "many": "Planwägen"
             },
             "fortuneTellerWagon": {
-              "Single": "Wahrsager-Wagen",
-              "Plural": "Wahrsager-Wägen"
+              "one": "Wahrsager-Wagen",
+              "many": "Wahrsager-Wägen"
             },
             "horseTrain": {
-              "Single": "Pferdezug",
-              "Plural": "Pferdezüge"
+              "one": "Pferdezug",
+              "many": "Pferdezüge"
             },
             "prisonerWagon": {
-              "Single": "Gefängniswagen",
-              "Plural": "Gefängniswägen"
+              "one": "Gefängniswagen",
+              "many": "Gefängniswägen"
             },
             "royalCarriage": {
-              "Single": "Königliche Kutsche",
-              "Plural": "Königliche Kutschen"
+              "one": "Königliche Kutsche",
+              "many": "Königliche Kutschen"
             },
             "supplyWagon": {
-              "Single": "Versorgungswagen",
-              "Plural": "Versorgungswägen"
+              "one": "Versorgungswagen",
+              "many": "Versorgungswägen"
             },
             "custom": {
-              "Single": "Wagen",
-              "Plural": "Andere"
+              "one": "Wagen",
+              "many": "Andere"
             }
           },
           "traveler": {
             "cook": {
-              "Single": "Koch",
-              "Plural": "Köche"
+              "one": "Koch",
+              "many": "Köche"
             },
             "driver": {
-              "Single": "Fahrer",
-              "Plural": "Fahrer"
+              "one": "Fahrer",
+              "many": "Fahrer"
             },
             "entertainer": {
-              "Single": "Unterhalter",
-              "Plural": "Unterhalter"
+              "one": "Unterhalter",
+              "many": "Unterhalter"
             },
             "fortuneTeller": {
-              "Single": "Wahrsager",
-              "Plural": "Wahrsager"
+              "one": "Wahrsager",
+              "many": "Wahrsager"
             },
             "guard": {
-              "Single": "Wache",
-              "Plural": "Wachen"
+              "one": "Wache",
+              "many": "Wachen"
             },
             "guide": {
-              "Single": "Führer",
-              "Plural": "Führer"
+              "one": "Führer",
+              "many": "Führer"
             },
             "healer": {
-              "Single": "Heiler",
-              "Plural": "Heiler"
+              "one": "Heiler",
+              "many": "Heiler"
             },
             "passenger": {
-              "Single": "Passagier",
-              "Plural": "Passagiere"
+              "one": "Passagier",
+              "many": "Passagiere"
             },
             "scout": {
-              "Single": "Späher",
-              "Plural": "Späher"
+              "one": "Späher",
+              "many": "Späher"
             },
             "spellCaster": {
-              "Single": "Zauberer",
-              "Plural": "Zauberer"
+              "one": "Zauberer",
+              "many": "Zauberer"
             },
             "trader": {
-              "Single": "Händler",
-              "Plural": "Händler"
+              "one": "Händler",
+              "many": "Händler"
             },
             "wainwright": {
-              "Single": "Wagner",
-              "Plural": "Wagner"
+              "one": "Wagner",
+              "many": "Wagner"
             },
             "custom": {
-              "Single": "Traveler",
-              "Plural": "Other"
+              "one": "Traveler",
+              "many": "Other"
             }
           },
           "feat": {
             "feat": {
-              "Single": "Talent",
-              "Plural": "Talente"
+              "one": "Talent",
+              "many": "Talente"
             },
             "feature": {
-              "Single": "Eigenschaft",
-              "Plural": "Sonstige"
+              "one": "Eigenschaft",
+              "many": "Sonstige"
             }
           }
         }
@@ -127,6 +127,11 @@
     "DeleteItems": "Gegenstände löschen",
     "Max": "Max.",
     "Travelers": "Reisende",
+    "Feats": "Talente",
+    "Sheet": {
+      "Caravan": "Karawanenbogen",
+      "Item": "Karawanen-Gegenstandsbogen"
+    },
     "Hero": "Held",
     "NPC": "NPC",
     "ByWagon": "Durch Wagen",

@@ -1,0 +1,29 @@
+<section class="tab details {{tabs.primary.details.cssClass}}" data-group="primary" data-tab="details">
+  {{#if choices.subType}}
+  <div class="form-group select">
+    <label>{{localize "PF1.Type"}}</label>
+    <div class="form-fields">
+      <select name="system.subType">
+        {{selectOptions choices.subType selected=system.subType}}
+      </select>
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if choices.task}}
+  <div class="form-group select">
+    <label>{{localize "PF1ECaravans.Task"}}</label>
+    <div class="form-fields">
+      <select name="system.task">
+        {{selectOptions choices.task selected=system.task}}
+      </select>
+    </div>
+  </div>
+  {{/if}}
+
+  <h3 class="form-header">{{localize "PF1.Advanced"}}</h3>
+
+  {{~> "systems/pf1/templates/items/parts/item-tags.hbs"}}
+
+  {{~> "systems/pf1/templates/items/parts/item-tag.hbs"}}
+</section>

@@ -1,6 +1,6 @@
 <div class='pf1e-caravans resting-result'>
     <div class="flexcol">
-        <span><i class='fas fa-bed'></i> {{description}}</span>
+        <span><i class='fa-solid fa-bed'></i> {{description}}</span>
     </div>
     {{#if conditionChangedTo}}
         <div class="flexrow">
@@ -14,9 +14,9 @@
         <label class="label">{{localize "PF1ECaravans.Rest.ProvisionsConsumed"}}</label>
         <div class='values'>
             <span>[[{{consumedProvisions}}[{{localize "PF1ECaravans.Statistics.Consumption"}}]]]</span>
-            {{#if (not hadProvisions)}}
+            {{#unless hadProvisions}}
                 <span>({{localize "PF1ECaravans.Rest.InsufficientProvisions"}})</span>
-            {{/if}}
+            {{/unless}}
         </div>
     </div>
     {{#if damageTaken}}

@@ -1,0 +1,37 @@
+<section class="tab cargo {{@root.tabs.primary.cargo.cssClass}}" data-group="primary" data-tab="cargo">
+  <header>
+    {{> "systems/pf1/templates/actors/parts/actor-currency.hbs"}}
+  </header>
+
+  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="cargo" sections=sections}}
+
+  {{> "modules/pf1e-caravans/templates/actor/caravan/parts/item-list.hbs" showWeight=true}}
+
+  <footer data-tooltip-direction="UP" data-tooltip-extended="cargo">
+    <div class="cargo-info">
+      <label class="provisions">
+        {{localize "PF1ECaravans.Statistics.Provisions"}}
+        <span class="text-box direct allow-relative wheel-adjust" data-wheel-step="1"
+          name="system.attributes.provisions" data-dtype="Number">{{system.attributes.provisions}}</span>
+      </label>
+
+      <div class="tag-list">
+        {{#each cargoDetails.labels}}
+        <span class="tag">{{this}}</span>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="cargo-load{{#if cargoDetails.encumbered}} encumbered{{/if}}">
+      {{#if cargoCount.owned}}
+      <span class="load-bar treasure" style="--pct:{{cargoDetails.percentage.treasure}}%"></span>
+      <span class="load-bar stores" style="--pct:{{cargoDetails.percentage.stores}}%"></span>
+      <span class="load-bar equipment" style="--pct:{{cargoDetails.percentage.equipment}}%"></span>
+      {{/if}}
+      <span class="load-label">{{localize "PF1ECaravans.Load"}} ({{cargoCount.owned}}/{{cargoCount.max}})</span>
+    </div>
+
+    {{> "modules/pf1e-caravans/templates/actor/caravan/parts/counts.hbs" count=cargoCount label="PF1ECaravans.Cargo"
+      baseLabel="PF1ECaravans.ByWagon" base=cargoCount.wagons missingLabel="PF1ECaravans.Free"}}
+  </footer>
+</section>

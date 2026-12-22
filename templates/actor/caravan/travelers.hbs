@@ -1,0 +1,10 @@
+<section class="tab travelers {{@root.tabs.primary.travelers.cssClass}}" data-group="primary" data-tab="travelers">
+  {{> "systems/pf1/templates/actors/parts/actor-item-nav-filters.hbs" category="travelers" sections=sections}}
+
+  {{> "modules/pf1e-caravans/templates/actor/caravan/parts/item-list.hbs" showRole=true}}
+
+  <footer data-tooltip-direction="UP" data-tooltip-extended="travelers">
+    {{> "modules/pf1e-caravans/templates/actor/caravan/parts/counts.hbs" count=travelerCount label="PF1ECaravans.Travelers"
+      baseLabel="PF1ECaravans.ByWagon" base=travelerCount.wagons missingLabel="PF1.Missing"}}
+  </footer>
+</section>

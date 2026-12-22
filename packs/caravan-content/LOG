@@ -1,3 +1,5 @@
-2025/02/04-19:49:49.152 4f2c Recovering log #93
-2025/02/04-19:49:49.161 4f2c Delete type=0 #93
-2025/02/04-19:49:49.161 4f2c Delete type=3 #91
+2026/12/22-12:53:27.869 8974 Delete type=3 #1
+2026/12/22-12:53:29.111 a064 Level-0 table #5: started
+2026/12/22-12:53:32.202 a064 Level-0 table #5: 33996 bytes OK
+2026/12/22-12:53:34.182 a064 Delete type=0 #3
+2026/12/22-12:53:35.404 a064 Manual compaction at level-0 from '!folders!1DCW6cRugzpypmdz' @ 72057594037927935 : 1 .. '!items!zkYkLoWE4O05gaIt~' @ 0 : 0; will stop at (end)

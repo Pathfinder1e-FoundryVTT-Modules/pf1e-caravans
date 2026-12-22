@@ -1,4 +1,10 @@
-import {MODULE_ID} from "../_moduleId.mjs";
+import {CARAVAN_TYPE, ITEM_TYPES} from "../_moduleId.mjs";
+
+/** Limits a buff or context note target to caravans and the items in them. */
+export const caravanFilters = () => ({
+    actor: {include: [CARAVAN_TYPE]},
+    item: {include: Object.values(ITEM_TYPES)}
+});
 
 export const buffTargets = {
     caravan_hp: {
@@ -92,27 +98,29 @@ export const buffTargets = {
         label: "PF1ECaravans.BuffTargets.Wagons",
         sort: 4000
     }
-}
+};
+
+for (const target of Object.values(buffTargets)) target.filters = caravanFilters();
 
 export const buffTargetCategories = {
     caravan_attributes: {
         label: "PF1ECaravans.BuffTargetCategories.Attributes",
         sort: 1000,
-        filters: {item: {include: [`${MODULE_ID}.feat`, `${MODULE_ID}.traveler`, `${MODULE_ID}.wagon`, `${MODULE_ID}.equipment`]}}
+        filters: caravanFilters()
     },
     caravan_statistics: {
         label: "PF1ECaravans.BuffTargetCategories.Statistics",
         sort: 2000,
-        filters: {item: {include: [`${MODULE_ID}.feat`, `${MODULE_ID}.traveler`, `${MODULE_ID}.wagon`, `${MODULE_ID}.equipment`]}}
+        filters: caravanFilters()
     },
     caravan_travelers: {
         label: "PF1ECaravans.BuffTargetCategories.Travelers",
         sort: 3000,
-        filters: {item: {include: [`${MODULE_ID}.feat`, `${MODULE_ID}.traveler`, `${MODULE_ID}.wagon`, `${MODULE_ID}.equipment`]}}
+        filters: caravanFilters()
     },
     caravan_wagons: {
         label: "PF1ECaravans.BuffTargetCategories.Wagons",
         sort: 4000,
-        filters: {item: {include: [`${MODULE_ID}.feat`, `${MODULE_ID}.traveler`, `${MODULE_ID}.wagon`, `${MODULE_ID}.equipment`]}}
+        filters: caravanFilters()
     }
-}
+};

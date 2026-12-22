@@ -2,6 +2,13 @@
 
 An implementation of a caravan sheet following the rules found in the [Pathfinder Adventure Path: Jade Regent Player's Guide](https://paizo.com/products/btpy8mh3?Pathfinder-Adventure-Path-Jade-Regent-Players-Guide), including compendiums for all feats, wagons, traveler roles and equipment.
 
+# Requirements
+
+- FoundryVTT v14 (14.370 or newer)
+- Pathfinder 1e v12
+
+Version 1.0.0 of this module is the last release supporting FoundryVTT v11.
+
 # Languages
 
 This module currently supports the following languages:

@@ -1,42 +1,30 @@
 import {MODULE_ID} from "../../_moduleId.mjs";
+import {CaravanDialog} from "./caravan-dialog.mjs";
 
-export class CaravanRestDialog extends DocumentSheet {
-    static get defaultOptions() {
-        const options = super.defaultOptions;
-        return foundry.utils.mergeObject(options, {
-            classes: ["pf1", "actor-rest"],
-            template: `modules/${MODULE_ID}/templates/apps/caravan-rest.hbs`,
-            width: 500,
-            closeOnSubmit: true,
-        });
-    }
+export class CaravanRestDialog extends CaravanDialog {
+    static DEFAULT_OPTIONS = {
+        window: {icon: "fa-solid fa-bed"},
+        form: {handler: this._onSubmitRest},
+    };
 
-    /** @type {CaravanActor} */
-    get actor() {
-        return this.document;
-    }
+    static PARTS = {
+        form: {template: `modules/${MODULE_ID}/templates/apps/caravan-rest.hbs`},
+        footer: {template: "templates/generic/form-footer.hbs"},
+    };
 
-    /* -------------------------------------------- */
-
-    /**
-     * Configure the title of the special traits selection window to include the Actor name
-     *
-     * @type {string}
-     */
     get title() {
-        return `${game.i18n.localize("PF1.Rest")}: ${this.actor.name}`;
+        return `${_loc("PF1.Rest.Verb")}: ${this.actor.name}`;
     }
 
-    /* -------------------------------------------- */
+    async _prepareContext(options) {
+        return {
+            ...(await super._prepareContext(options)),
+            buttons: [{type: "submit", label: "PF1.Rest.Verb", icon: "fa-solid fa-bed"}]
+        };
+    }
 
-    /**
-     * Update the Actor using the configured options
-     * Remove/unset any flags which are no longer configured
-     *
-     * @param event
-     * @param formData
-     */
-    async _updateObject(event, formData) {
-        this.actor.performRest(formData);
+    /** @this {CaravanRestDialog} */
+    static async _onSubmitRest(event, form, formData) {
+        await this.actor.system.performRest(formData.object);
     }
 }

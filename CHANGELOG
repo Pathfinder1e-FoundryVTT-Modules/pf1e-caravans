@@ -1,3 +1,12 @@
+## v2.0.0
+- FoundryVTT v14 and Pathfinder 1e v12 compatibility. Older versions of either are no longer supported
+- Remove libWrapper requirement
+- Convert all sheets and dialogs to Foundry's new application framework
+- Migrate existing caravans and caravan items when loading a world
+- Display bonuses to the maximum number of travelers, wagons, feats and cargo units in the footer of the respective tab
+- Fix travelers linked to an actor not counting as heroes, which grant up to +4 to attack, security and resolve
+- Include the contents of containers when converting treasure to gold
+
 ## v1.1.0
 - PathfinderV1 v11 compatibility
 

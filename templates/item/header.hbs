@@ -1,0 +1,25 @@
+<header class="sheet-header flexrow">
+  {{> "systems/pf1/templates/internal/header-notifications.hbs"}}
+
+  <img class="profile" src="{{item.img}}" {{#unless representedActor}}data-edit="img" data-action="editImage"{{/unless}}>
+
+  <div class="header-details flexrow">
+    <h1 class="item-name">
+      {{!-- Name and image of represented actors can only be changed on the actor itself --}}
+      <input {{#unless representedActor}}name="name"{{/unless}} type="text" value="{{item.name}}" {{disabled representedActor}}
+        placeholder="{{localize "PF1.Name"}}" data-tooltip="PF1.Name">
+    </h1>
+
+    {{~> "systems/pf1/templates/internal/content-source-view.hbs"}}
+
+    {{> "systems/pf1/templates/items/parts/item-summary.hbs"}}
+
+    {{#if representedActor}}
+    <ul class="summary">
+      <li class="represented-actor">
+        <label>{{localize "PF1ECaravans.ActorId"}}: {{system.actorId}}</label>
+      </li>
+    </ul>
+    {{/if}}
+  </div>
+</header>

@@ -1,41 +1,66 @@
+import {ITEM_TYPES} from "../../_moduleId.mjs";
 import {CaravanItemModel} from "./caravan-item-model.mjs";
 
 export class WagonModel extends CaravanItemModel {
+    static metadata = Object.freeze({
+        ...super.metadata,
+        type: ITEM_TYPES.wagon,
+        label: `TYPES.Item.${ITEM_TYPES.wagon}`,
+    });
+
     static defineSchema() {
         const fields = foundry.data.fields;
-        const schema = {
-            subType: new fields.StringField({required: true, initial: "coveredWagon"}),
-            cost: new fields.NumberField({required: false, initial: undefined}),
-            hp: new fields.NumberField({required: false, initial: undefined}),
+        const optionalNumber = () => new fields.NumberField({required: false, initial: undefined});
+        return {
+            ...super.defineSchema({subType: "coveredWagon"}),
+            cost: optionalNumber(),
+            hp: optionalNumber(),
             capacity: new fields.SchemaField({
-                traveler: new fields.NumberField({required: false, initial: undefined}),
-                cargo: new fields.NumberField({required: false, initial: undefined})
+                traveler: optionalNumber(),
+                cargo: optionalNumber()
             }),
-            max: new fields.NumberField({required: false, initial: undefined}),
-            consumption: new fields.NumberField({required: false, initial: undefined}),
+            max: optionalNumber(),
+            consumption: optionalNumber(),
         };
-        this.addDefaultSchemaFields(schema);
-        return schema;
     }
 
-    prepareDerivedData() {
-        super.prepareDerivedData();
-
-        this._mergeWagonDetails();
+    /**
+     * The registry entry of the wagon's type.
+     *
+     * @type {WagonType|undefined}
+     */
+    get wagonType() {
+        return pf1.registry.wagonTypes.get(this.subType);
     }
 
-    _mergeWagonDetails() {
-        if(this.wagonDetailsMerged) {
-            return;
+    /** @override */
+    get grantedChanges() {
+        return this.wagonType?._changes ?? [];
+    }
+
+    /** @override */
+    get grantedContextNotes() {
+        return this.wagonType?._contextNotes ?? [];
+    }
+
+    prepareBaseData() {
+        const {wagonType, _source: source} = this;
+
+        // Values of the wagon type take precedence over the ones stored in the item
+        for (const key of ["cost", "hp", "consumption"]) {
+            this[key] = wagonType?.[key] ?? source[key] ?? 0;
         }
-        this.wagonDetailsMerged = true;
+        for (const key of ["traveler", "cargo"]) {
+            this.capacity[key] = wagonType?.capacity[key] ?? source.capacity?.[key] ?? 0;
+        }
 
-        const wagonDetails = pf1.registry.wagonTypes.get(this.subType) ?? {
-            capacity: {
-                passengers: 0,
-                cargo: 0
-            }
-        };
-        this._recurseAttach(this, wagonDetails);
+        super.prepareBaseData();
+    }
+
+    /** @override */
+    getLabels(labels, options) {
+        super.getLabels?.(labels, options);
+
+        labels.wagonType = this.wagonType?.name ?? "";
     }
 }

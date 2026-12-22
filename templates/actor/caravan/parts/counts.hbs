@@ -1,0 +1,44 @@
+{{!-- Expects: count, label, baseLabel, base, missingLabel --}}
+<div class="caravan-counts">
+  <div class="info-box-joined stats">
+    <div class="info-box owned">
+      <h5>{{localize label}}</h5>
+      <span class="value">{{count.owned}}</span>
+    </div>
+    <div class="info-box base">
+      <h5>{{localize baseLabel}}</h5>
+      <span class="value">{{base}}</span>
+    </div>
+    <div class="info-box bonus">
+      <h5>{{localize "PF1.ByBonus"}}</h5>
+      <span class="value">{{count.bonus}}</span>
+    </div>
+    <div class="info-box total">
+      <h5>{{localize "PF1.Total"}}</h5>
+      <span class="value">{{count.max}}</span>
+    </div>
+  </div>
+
+  {{#if count.issues}}
+  <div class="info-box-joined issues">
+    {{#if count.missing}}
+    <div class="info-box missing">
+      <h5>{{localize missingLabel}}</h5>
+      <span class="value">{{count.missing}}</span>
+    </div>
+    {{else if count.excess}}
+    <div class="info-box excess">
+      <h5>{{localize "PF1.Excess"}}</h5>
+      <span class="value">{{count.excess}}</span>
+    </div>
+    {{/if}}
+
+    {{#if count.disabled}}
+    <div class="info-box disabled">
+      <h5>{{localize "PF1.Disabled"}}</h5>
+      <span class="value">{{count.disabled}}</span>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</div>

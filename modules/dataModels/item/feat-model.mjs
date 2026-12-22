@@ -1,12 +1,14 @@
+import {ITEM_TYPES} from "../../_moduleId.mjs";
 import {CaravanItemModel} from "./caravan-item-model.mjs";
 
 export class FeatModel extends CaravanItemModel {
+    static metadata = Object.freeze({
+        ...super.metadata,
+        type: ITEM_TYPES.feat,
+        label: `TYPES.Item.${ITEM_TYPES.feat}`,
+    });
+
     static defineSchema() {
-        const fields = foundry.data.fields;
-        const schema = {
-            subType: new fields.StringField({required: true, initial: "feat"}),
-        };
-        this.addDefaultSchemaFields(schema);
-        return schema;
+        return super.defineSchema({subType: "feat"});
     }
 }

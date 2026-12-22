@@ -1,31 +1,22 @@
+import {changesField, contextNotesField, optionalNumber} from "./_fields.mjs";
+
 const fields = foundry.data.fields;
-const Registry = pf1.registry.Registry;
-const RegistryEntry = pf1.registry.RegistryEntry;
+const {Registry, RegistryEntry} = pf1.registry;
 
 export class WagonType extends RegistryEntry {
     static defineSchema() {
         return {
             ...super.defineSchema(),
-            cost: new fields.NumberField({required: false, initial: undefined}),
-            hp: new fields.NumberField({required: false, initial: undefined}),
+            cost: optionalNumber(),
+            hp: optionalNumber(),
             capacity: new fields.SchemaField({
-                traveler: new fields.NumberField({required: false, initial: undefined}),
-                cargo: new fields.NumberField({required: false, initial: undefined})
+                traveler: optionalNumber(),
+                cargo: optionalNumber()
             }),
-            max: new fields.NumberField({required: false, initial: undefined}),
-            consumption: new fields.NumberField({required: false, initial: undefined}),
-            _changes: new fields.ArrayField(new fields.SchemaField({
-                formula: new fields.StringField({initial: ""}),
-                target: new fields.StringField({initial: ""}),
-                type: new fields.StringField({initial: ""}),
-                operator: new fields.StringField({required: false, initial: undefined}),
-                priority: new fields.NumberField({required: false, initial: undefined}),
-                continuous: new fields.BooleanField({required: false, initial: undefined}),
-            })),
-            _contextNotes: new fields.ArrayField(new fields.SchemaField({
-                target: new fields.StringField({initial: ""}),
-                text: new fields.StringField({initial: ""})
-            })),
+            max: optionalNumber(),
+            consumption: optionalNumber(),
+            _changes: changesField(),
+            _contextNotes: contextNotesField(),
         }
     }
 }
@@ -33,9 +24,8 @@ export class WagonType extends RegistryEntry {
 export class WagonTypes extends Registry {
     static model = WagonType;
 
-    static _defaultData = [
-        {
-            _id: "armoredWagon",
+    static _defaultData = {
+        armoredWagon: {
             name: "PF1ECaravans.WagonType.ArmoredWagon",
             cost: 5000,
             hp: 60,
@@ -51,8 +41,7 @@ export class WagonTypes extends Registry {
                 type: "untyped"
             }]
         },
-        {
-            _id: "coveredWagon",
+        coveredWagon: {
             name: "PF1ECaravans.WagonType.CoveredWagon",
             cost: 500,
             hp: 20,
@@ -62,8 +51,7 @@ export class WagonTypes extends Registry {
             },
             consumption: 2
         },
-        {
-            _id: "fortuneTellerWagon",
+        fortuneTellerWagon: {
             name: "PF1ECaravans.WagonType.FortuneTellerWagon",
             cost: 500,
             hp: 30,
@@ -79,8 +67,7 @@ export class WagonTypes extends Registry {
                 type: "untyped"
             }]
         },
-        {
-            _id: "horseTrain",
+        horseTrain: {
             name: "PF1ECaravans.WagonType.HorseTrain",
             cost: 1200,
             hp: 10,
@@ -96,8 +83,7 @@ export class WagonTypes extends Registry {
                 type: "untyped"
             }]
         },
-        {
-            _id: "prisonerWagon",
+        prisonerWagon: {
             name: "PF1ECaravans.WagonType.PrisonerWagon",
             cost: 4000,
             hp: 40,
@@ -113,8 +99,7 @@ export class WagonTypes extends Registry {
                 type: "untyped"
             }]
         },
-        {
-            _id: "royalCarriage",
+        royalCarriage: {
             name: "PF1ECaravans.WagonType.RoyalCarriage",
             cost: 2500,
             hp: 30,
@@ -130,8 +115,7 @@ export class WagonTypes extends Registry {
                 type: "untyped"
             }]
         },
-        {
-            _id: "supplyWagon",
+        supplyWagon: {
             name: "PF1ECaravans.WagonType.SupplyWagon",
             cost: 300,
             hp: 20,
@@ -141,11 +125,8 @@ export class WagonTypes extends Registry {
             },
             consumption: 1
         },
-        {
-            _id: "custom",
+        custom: {
             name: "PF1ECaravans.WagonType.Custom",
         }
-    ]
+    };
 }
-
-export let wagonTypes = new WagonTypes();
