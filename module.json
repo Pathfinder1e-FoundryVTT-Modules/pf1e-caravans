@@ -119,9 +119,5 @@
     }
   ],
   "readme": "README.md",
-  "license": "LICENSE",
-  "bugs": "https://github.com/Pathfinder1e-FoundryVTT-Modules/pf1e-caravans/issues",
-  "url": "#{URL}#",
-  "manifest": "#{MANIFEST}#",
-  "download": "#{DOWNLOAD}#"
+  "license": "LICENSE"
 }
